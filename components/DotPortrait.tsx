@@ -44,6 +44,7 @@ export default function DotPortrait() {
           to: 0,
           grain: 1,
           dim: 0.38,
+          back: 1,
           trail: new Float32Array(TRAIL * 3),
         };
         let live = true;
@@ -68,14 +69,14 @@ export default function DotPortrait() {
           const ratio = Math.min(window.devicePixelRatio, 2) * quality;
           el.width = Math.round(w * ratio);
           el.height = Math.round(el.clientHeight * ratio);
-          // Phones: the whole width, a little higher, clear of the name below it.
-          const wide = w >= 768;
+          // Phones and upright tablets: lower, so the head only covers the lower part of the name.
+          const wide = w >= 768 && w > window.innerHeight;
           const size = wide
             ? Math.min(h * 1.2, w * 1.25)
             : Math.min(h * 0.8, w * 1.4);
           heroFrame = [
-            w * (wide ? 0.52 : 0.5),
-            wide ? h * 0.05 + size / 2 : h * 0.06 + size / 2,
+            w * (wide ? 0.555 : 0.5),
+            wide ? h * 0.05 + size / 2 : h * 0.17 + size / 2,
             size,
           ];
         };
@@ -130,6 +131,7 @@ export default function DotPortrait() {
           state.frame = home.map((v, i) => v + (roam[i] - v) * k) as typeof state.frame;
           state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 + (small ? -0.6 : 0.25) * k;
           // Phones have no free space beside the text, so loose dots fade more there.
+          state.back = toHero || !shape ? Math.max(0, 1 - k * 4) : 0;
           state.dim = small ? 0.78 : 0.38;
 
           dotFlow.on = true;
@@ -276,7 +278,7 @@ export default function DotPortrait() {
         height={portrait.height}
         unoptimized
         loading="eager"
-        className="absolute left-1/2 top-[6%] h-auto w-[min(100%,112svh)] -translate-x-1/2 mix-blend-lighten motion-safe:opacity-0 md:left-[52%] md:top-[5%] md:h-[120%] md:w-auto"
+        className="absolute left-1/2 top-[17%] h-auto w-[min(100%,112svh)] -translate-x-1/2 motion-safe:opacity-0 md:landscape:left-[55.5%] md:landscape:top-[5%] md:landscape:h-[120%] md:landscape:w-auto"
       />
       <canvas
         ref={canvas}

@@ -11,10 +11,11 @@ in vec3 aRandom;
 uniform vec2 uRes;
 uniform vec3 uFrame;       // center x, center y, height of the portrait
 uniform vec2 uTurn;
-uniform float uTime, uIn, uOut, uMorph, uDot, uDim;
+uniform float uTime, uIn, uOut, uMorph, uDot, uDim, uBack;
 uniform vec3 uTrail[${TRAIL}]; // x, y, strength
 out float vTone;
 out float vFade;
+out float vBack;
 
 void main() {
   bool dust = aFrom.w < 0.0;
@@ -63,6 +64,12 @@ void main() {
   vFade *= smoothstep(0.0, 0.12, uIn);
   float size = dust ? 0.7 + 2.2 * aRandom.x * aRandom.x : (0.42 + 0.72 * dot4.w) * (1.12 - 0.5 * dot4.z * dot4.z);
   gl_PointSize = max(uDot * size * near, 1.0);
+  // The dark pass: wide soft dots that keep what is behind the figure hidden until they let go.
+  vBack = uBack;
+  if (uBack > 0.0) {
+    gl_PointSize = uDot * 5.0;
+    vFade = uBack * smoothstep(0.14, 0.02, loose) * smoothstep(0.0, 0.12, uIn);
+  }
   gl_Position = vec4(at / uRes * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`;
 
@@ -77,9 +84,15 @@ const fragment = `#version 300 es
 precision mediump float;
 in float vTone;
 in float vFade;
+in float vBack;
 out vec4 color;
 void main() {
   float d = length(gl_PointCoord - 0.5);
+  if (vBack > 0.0) {
+    float cover = (1.0 - smoothstep(0.2, 0.5, d)) * vFade;
+    color = vec4(vec3(${rgb(colors.bg)}) * cover, cover);
+    return;
+  }
   float mask = 1.0 - smoothstep(0.36, 0.5, d);
   vec3 accent = vec3(${rgb(colors.accent)});
   vec3 tint = mix(accent * 0.22, accent, smoothstep(0.02, 0.5, vTone));
@@ -116,7 +129,8 @@ function scatter(image: Picture, count: number) {
     const x = ((i * 0.7548776662 + Math.random() * 0.02) % 1) * w;
     const y = ((i * 0.5698402909 + Math.random() * 0.02) % 1) * h;
     const t = tone(x | 0, y | 0);
-    if (t < 0.035) continue;
+    // The depth half bleeds into the last columns when the picture is compressed.
+    if (t < 0.035 || (isImage && x > w - 6)) continue;
     // Finer dots where the face is, so the eyes and the smile stay clear.
     const depth = data[((y | 0) * w * 2 + (x | 0) + w) * 4] / 255;
     const space = gap * (1.2 - 0.35 * t) * (1.12 - 0.5 * depth * depth);
@@ -160,6 +174,8 @@ export interface DotState {
   to: number;
   /** 0 to 1: how much loose dots fade. */
   dim: number;
+  /** 0 to 1: how much the figure hides what is behind it. */
+  back: number;
   /** Dot size, 1 for the portrait. */
   grain: number;
   trail: Float32Array;
@@ -232,6 +248,7 @@ export function createDots(canvas: HTMLCanvasElement, count: number) {
       "uIn",
       "uOut",
       "uDim",
+      "uBack",
       "uMorph",
       "uDot",
       "uTrail",
@@ -257,6 +274,11 @@ export function createDots(canvas: HTMLCanvasElement, count: number) {
     gl.uniform3fv(u.uTrail, state.trail);
     attribute("aFrom", 4, shots[state.from]);
     attribute("aTo", 4, shots[state.to]);
+    if (state.back > 0) {
+      gl.uniform1f(u.uBack, state.back);
+      gl.drawArrays(gl.POINTS, 0, total);
+    }
+    gl.uniform1f(u.uBack, 0);
     // Loose dots are dim and spread out, so fewer of them do.
     gl.drawArrays(gl.POINTS, 0, Math.round(total * (1 - 0.6 * state.leave)));
     if (state.leave < 1) gl.drawArrays(gl.POINTS, total, DUST);

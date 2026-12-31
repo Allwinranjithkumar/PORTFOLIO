@@ -27,6 +27,8 @@ const config: Config = {
         "7xl": ["4.5rem", "1.05"],
         "8xl": ["6rem", "1.05"],
       },
+      // Room for the name with the role under it. A phone on its side has less.
+      screens: { tall: { raw: "(min-height: 500px)" } },
       maxWidth: { content: "1200px" },
       backgroundImage: {
         logo: `linear-gradient(135deg, ${colors.accent}, ${colors.accentSoft})`,
