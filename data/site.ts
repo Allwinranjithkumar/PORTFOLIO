@@ -20,12 +20,10 @@ export const site = {
   github: "https://github.com/Allwinranjithkumar",
   linkedin: "https://www.linkedin.com/in/allwin-ranjithkumar-2a5871289/",
 
-  /** On Vercel the address is picked up by itself. Set NEXT_PUBLIC_SITE_URL for a custom domain. */
+  /** The public address, for the sitemap and share previews. NEXT_PUBLIC_SITE_URL overrides it. */
   url:
     process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000"),
+    (process.env.VERCEL ? "https://allwinr.vercel.app" : "http://localhost:3000"),
 };
 
 export const navLinks = [

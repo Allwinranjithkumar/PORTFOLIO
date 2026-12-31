@@ -22,8 +22,8 @@ npm start          # serves the production build
 ## Publish it on Vercel
 
 Push this folder to a GitHub repository and import it at vercel.com/new. No settings are needed.
-For a custom domain, set `NEXT_PUBLIC_SITE_URL` to its full address, such as `https://example.com`,
-so that the sitemap and share previews use it.
+The live site is https://allwinr.vercel.app. If the address changes, update `url` in `data/site.ts`
+so that the sitemap and share previews use the new one.
 
 ## What to edit
 
