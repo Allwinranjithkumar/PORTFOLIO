@@ -65,7 +65,7 @@ export default function Hero() {
             ))}
           </span>
         </h1>
-        <p className="mb-1 text-lg text-text/85 md:text-3xl md:landscape:mb-0 md:landscape:tall:mt-2">{site.role}</p>
+        <p className="mb-1 text-lg text-text/85 md:text-3xl md:landscape:mb-0 md:landscape:text-[clamp(1rem,2.1vw,1.875rem)] md:landscape:tall:mt-2">{site.role}</p>
       </div>
       <DotPortrait />
     </section>
