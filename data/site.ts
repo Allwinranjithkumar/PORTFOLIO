@@ -10,9 +10,9 @@ export const site = {
     ["Electrical Engineer", "by education."],
     ["Software Engineer", "by passion."],
   ],
-  title: "Allwin R | Backend, Full-Stack and Embedded Engineer",
+  title: "Allwin R | Full-Stack Developer",
   description:
-    "Final-year EEE student at PSG Institute of Technology and Applied Research, building scalable backends, real-time platforms and embedded firmware — bridging hardware and software.",
+    "Full-stack developer building web apps, mobile apps and the backends behind them. Final-year EEE student at PSG Institute of Technology and Applied Research.",
   email: "allwinranjithkumar@gmail.com",
   location: "Coimbatore, India",
 

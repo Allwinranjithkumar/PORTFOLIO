@@ -75,7 +75,7 @@ function Pass() {
                 {site.name}
               </span>
               <span className="whitespace-nowrap text-[clamp(8px,2.8cqw,11px)] font-bold uppercase tracking-[0.08em]">
-                Backend • Full-stack • Embedded
+                Backend • Full-stack • Mobile
               </span>
             </div>
             <p className="mt-3 whitespace-nowrap font-display text-[23.2cqw] font-bold uppercase leading-none tracking-[-0.01em]">
