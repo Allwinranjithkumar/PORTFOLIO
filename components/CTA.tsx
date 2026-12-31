@@ -34,7 +34,7 @@ function Pass() {
         <span
           key={tilt}
           aria-hidden
-          className="absolute left-1/2 top-[-22rem] flex h-[33rem] w-8 origin-bottom items-center justify-start overflow-hidden whitespace-nowrap bg-accent font-display text-lg font-bold uppercase tracking-[0.06em] text-ink [writing-mode:vertical-rl] md:h-[35rem]"
+          className="absolute left-1/2 top-[-22rem] flex [mask-image:linear-gradient(transparent_13rem,black_23rem)] h-[33rem] w-8 origin-bottom items-center justify-start overflow-hidden whitespace-nowrap bg-accent font-display text-lg font-bold uppercase tracking-[0.06em] text-ink [writing-mode:vertical-rl] md:h-[35rem]"
           style={{
             transform: `translateX(-50%) rotate(${tilt}deg)`,
             filter: tilt < 0 ? "brightness(0.78)" : "",
@@ -53,7 +53,11 @@ function Pass() {
         className="absolute left-1/2 top-[12rem] z-10 h-14 w-7 -translate-x-1/2 rounded-full border-[5px] border-[#cfcac2] md:top-[14rem]"
       />
 
-      <div className="relative overflow-hidden rounded-[1.4rem] border border-white/25 bg-white/15 p-2.5 shadow-2xl shadow-black">
+      {/* Lights up when the road from the journey arrives (Timeline.tsx). */}
+      <div
+        data-pass-card
+        className="relative overflow-hidden rounded-[1.4rem] border border-white/25 bg-white/15 p-2.5 shadow-2xl shadow-black transition-[box-shadow,border-color] duration-500 data-[on]:border-accent-soft data-[on]:shadow-[0_0_60px_4px] data-[on]:shadow-accent/60"
+      >
         <div className="relative overflow-hidden rounded-xl bg-accent [container-type:inline-size]">
           <Image
             src={portrait.pass}
@@ -102,6 +106,8 @@ export default function CTA() {
         const q = gsap.utils.selector(root);
         const pass = q("[data-pass]")[0] as HTMLElement;
         const swing = { angle: 0, speed: 0, push: 0 };
+        const card = q("[data-pass-card]")[0] as HTMLElement;
+        let lit = card.hasAttribute("data-on");
         let visible = false;
         let lastX = 0;
 
@@ -109,6 +115,11 @@ export default function CTA() {
         const tick = (_: number, delta: number) => {
           if (!visible) return;
           const step = Math.min(delta / 16.67, 3);
+          // The light of the road bumps into the pass.
+          if (card.hasAttribute("data-on") !== lit) {
+            lit = !lit;
+            if (lit) swing.speed += window.innerWidth >= 1024 ? 0.45 : -0.45;
+          }
           swing.speed += (swing.push - swing.angle * 0.006) * step;
           swing.speed *= Math.pow(0.978, step);
           swing.angle = gsap.utils.clamp(
@@ -202,14 +213,18 @@ export default function CTA() {
       ref={root}
       tabIndex={-1}
       aria-label="Contact"
-      className="relative overflow-clip bg-bg/25 pb-24 md:pb-28"
+      className="relative overflow-x-clip pb-24 md:pb-28"
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-bg/10 to-40%"
+      />
       {/* Spotlight from above */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-16 left-1/2 h-[115%] w-[130vw] -translate-x-1/2 blur-2xl md:left-[29%] md:w-[70vw]"
       >
-        <div className="size-full bg-gradient-to-b from-white/25 via-white/10 to-transparent to-85% [clip-path:polygon(41%_0,59%_0,82%_100%,18%_100%)]" />
+        <div className="size-full bg-gradient-to-b from-transparent via-white/20 via-30% to-transparent to-85% [clip-path:polygon(41%_0,59%_0,82%_100%,18%_100%)]" />
       </div>
       {dust.map(([x, y]) => (
         <span

@@ -12,10 +12,24 @@ const TIP = 0.6;
 /** Length of the bright tail behind the light, in px. */
 const TAIL = 170;
 
+/** Where an element sits on the page, leaving out any swing or tilt it has. */
+function place(el: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  let node: HTMLElement | null = el;
+  while (node) {
+    left += node.offsetLeft;
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return { left, top, right: left + el.offsetWidth, height: el.offsetHeight };
+}
+
 /**
  * A winding road from stop to stop. It draws itself with the scroll, led by a
  * light with a glowing tail. Each card swings open as it comes up, and switches
- * on when the light arrives. With reduced motion the whole road just shows.
+ * on when the light arrives. The road ends at the pass in the contact section,
+ * which lights up too. With reduced motion the whole road just shows.
  */
 export default function Timeline() {
   const root = useRef<HTMLDivElement>(null);
@@ -31,6 +45,9 @@ export default function Timeline() {
       const stops = items.map((item) => item.querySelector("[data-stop]") as HTMLElement);
 
       let total = 0;
+      /** Height where the road ends, below this section. */
+      let end = 0;
+      let card: HTMLElement | null = null;
       let reached: number[] = [];
       /** Road length every 8 px, to look up a height quickly. */
       let table: { y: number; at: number }[] = [];
@@ -44,13 +61,38 @@ export default function Timeline() {
         const { width, height } = frame;
         const wide = window.matchMedia("(min-width: 1024px)").matches;
         const first = { x: wide ? width / 2 : points[0].x, y: 0 };
-        const last = { x: wide ? width / 2 : points[points.length - 1].x, y: height };
+        const stopX = points[points.length - 1].x;
+        const last = { x: wide ? width / 2 : stopX, y: height };
+        end = height;
+
+        // Down the free lane beside the pass, then a turn in behind its edge.
+        let turn = "";
+        card = document.querySelector<HTMLElement>("[data-pass-card]");
+        const text = document.querySelector<HTMLElement>("#contact [data-lines]");
+        if (card && text) {
+          const from = place(box);
+          const pass = place(card);
+          const left = pass.left - from.left;
+          const right = pass.right - from.left;
+          const goal = {
+            x: wide ? right - 30 : left + 30,
+            y: pass.top - from.top + pass.height * 0.34,
+          };
+          last.x = wide
+            ? right + (place(text).left - pass.right) * 0.5
+            : Math.min(stopX, left - 12);
+          last.y = goal.y - 150;
+          end = goal.y;
+          turn = `C${last.x} ${goal.y - 60} ${last.x} ${goal.y - 24} ${goal.x} ${goal.y}`;
+        }
+
         let d = `M${first.x} ${first.y}`;
         [first, ...points, last].reduce((a, b) => {
           const middle = (a.y + b.y) / 2;
           d += `C${a.x} ${middle} ${b.x} ${middle} ${b.x} ${b.y}`;
           return b;
         });
+        d += turn;
         svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
         [base, drawn, glow, tail].forEach((path) => path.setAttribute("d", d));
         total = base.getTotalLength();
@@ -80,6 +122,7 @@ export default function Timeline() {
         const point = base.getPointAtLength(at);
         gsap.set(light, { x: point.x, y: point.y });
         items.forEach((item, i) => item.toggleAttribute("data-on", y >= reached[i] - 4));
+        card?.toggleAttribute("data-on", y >= end - 12);
       };
 
       const mm = gsap.matchMedia();
@@ -87,19 +130,22 @@ export default function Timeline() {
       mm.add("(prefers-reduced-motion: reduce)", () => {
         const still = () => {
           layout();
-          draw(box.offsetHeight);
+          draw(end);
           gsap.set([light, glow, tail], { opacity: 0 });
         };
         still();
         window.addEventListener("resize", still);
-        return () => window.removeEventListener("resize", still);
+        ScrollTrigger.addEventListener("refresh", still);
+        return () => {
+          window.removeEventListener("resize", still);
+          ScrollTrigger.removeEventListener("refresh", still);
+        };
       });
 
       mm.add({ wide: MQ.desktop, narrow: MQ.mobile }, (context) => {
         const { wide } = context.conditions as { wide: boolean };
         const goal = { y: 0 };
         let y = 0;
-        let near = false;
 
         const measure = () => {
           layout();
@@ -107,28 +153,22 @@ export default function Timeline() {
         };
         const aim = () => {
           const top = box.getBoundingClientRect().top;
-          goal.y = gsap.utils.clamp(0, box.offsetHeight, window.innerHeight * TIP - top);
+          // Only while some of the road is on the screen, or just left it.
+          const near = top < window.innerHeight * 1.5 && top + end > -window.innerHeight;
+          goal.y = gsap.utils.clamp(0, end, window.innerHeight * TIP - top);
+          return near;
         };
         const tick = (time: number, delta: number) => {
-          if (!near) return;
-          aim();
+          if (!aim()) return;
           const gap = goal.y - y;
           y = Math.abs(gap) < 0.3 ? goal.y : y + gap * (1 - Math.pow(0.86, delta / 16.67));
           if (gap) draw(y);
           const pulse = 1 + Math.sin(time * 5) * 0.12;
-          const ends = Math.min(y / 60, (box.offsetHeight - y) / 60, 1);
+          const ends = Math.min(y / 60, (end - y) / 60, 1);
           gsap.set(light, { scale: pulse * Math.max(ends, 0) });
         };
 
         measure();
-        ScrollTrigger.create({
-          trigger: box,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: ({ isActive }) => {
-            near = isActive;
-          },
-        });
         gsap.ticker.add(tick);
         ScrollTrigger.addEventListener("refresh", measure);
 
@@ -164,7 +204,7 @@ export default function Timeline() {
       id="experience"
       tabIndex={-1}
       aria-label="Experience"
-      className="relative overflow-x-clip py-24 md:py-32"
+      className="relative isolate overflow-x-clip py-24 md:py-32"
     >
       <DotStop shape="pin" className="right-4 top-6 h-44 md:right-[7vw] md:top-16 md:h-80" />
       <div className="shell">

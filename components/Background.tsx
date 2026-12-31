@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { shapeGradients } from "@/lib/theme";
 
 interface Shape {
@@ -23,12 +23,12 @@ interface Shape {
 }
 
 const SHAPES: Shape[] = [
-  { kind: 3, gradient: 0, hero: [0.86, 0.36], edge: 0.985, size: 0.17, depth: 0.55, spin: 0.16 },
-  { kind: 0, gradient: 1, hero: [0.13, 0.7], edge: 1.0, size: 0.125, depth: 0.8, spin: -0.2 },
-  { kind: 1, gradient: 2, hero: [0.98, 0.84], edge: 1.02, size: 0.095, depth: 0.42, spin: 0.24 },
-  { kind: 0, gradient: 2, hero: [0.24, 0.3], edge: 1.01, size: 0.055, depth: 0.95, spin: 0.3 },
-  { kind: 3, gradient: 0, hero: [-0.12, 0.93], edge: 0, size: 0.165, depth: 0.62, spin: -0.14 },
-  { kind: 0, gradient: 1, hero: [-0.1, 0.35], edge: 0.005, size: 0.125, depth: 0.82, spin: 0.2 },
+  { kind: 3, gradient: 0, hero: [0.86, 0.36], edge: 0.945, size: 0.17, depth: 0.55, spin: 0.16 },
+  { kind: 0, gradient: 1, hero: [0.13, 0.7], edge: 0.96, size: 0.125, depth: 0.8, spin: -0.2 },
+  { kind: 1, gradient: 2, hero: [0.98, 0.84], edge: 0.975, size: 0.095, depth: 0.42, spin: 0.24 },
+  { kind: 0, gradient: 2, hero: [0.24, 0.3], edge: 0.965, size: 0.055, depth: 0.95, spin: 0.3 },
+  { kind: 3, gradient: 0, hero: [-0.12, 0.93], edge: 0.04, size: 0.165, depth: 0.62, spin: -0.14 },
+  { kind: 0, gradient: 1, hero: [-0.1, 0.35], edge: 0.045, size: 0.125, depth: 0.82, spin: 0.2 },
 ];
 
 const COUNT = SHAPES.length;
@@ -228,6 +228,9 @@ export default function Background() {
       const small = vw < 1024;
       // The big words beside the rolling list reach the left edge, so the shapes there wait until those have gone.
       const wait = isHome.current ? gsap.utils.clamp(0, 1, (2.4 - scroll / vh) / 0.6) : 0;
+      // They also step out at the very end, so the name and the links there stay clear.
+      const left = (ScrollTrigger.maxScroll(window) - scroll) / vh;
+      const bow = isHome.current ? gsap.utils.clamp(0, 1, (0.5 - left) / 0.4) : 0;
 
       SHAPES.forEach((shape, i) => {
         const s = state[i];
@@ -235,8 +238,9 @@ export default function Background() {
         // Phones have little free space, so the shapes stay at the edges.
         const heroX = small ? [1.0, 1.13, 1.0, 1.3, -0.04, -0.2][i] : shape.hero[0];
         const heroY = small ? [0.27, 0.68, 0.95, 0.09, 0.97, 0.4][i] : shape.hero[1];
-        const edge = shape.edge + (small ? (shape.edge > 0.5 ? 0.05 : -0.05) : 0);
-        const aside = shape.edge < 0.5 ? wait * 0.09 * (1 - hero) : 0;
+        const edge = shape.edge + (small ? (shape.edge > 0.5 ? 0.07 : -0.07) : 0);
+        const aside =
+          (shape.edge < 0.5 ? wait * 0.13 : 0) * (1 - hero) + (shape.edge < 0.5 ? 1 : -1) * bow * 0.14;
         const x = (edge + (heroX - edge) * hero - aside) * vw;
         const y = wrap(heroY - (scroll / vh) * shape.depth, -0.35, 1.35) * vh;
         const floatY = Math.sin(time * 0.7 + i * 1.9) * 0.014 * vh;
