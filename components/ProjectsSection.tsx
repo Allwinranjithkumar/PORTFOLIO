@@ -83,7 +83,7 @@ function ProjectRow({ project, size, flip }: { project: Project; size: ImageSize
             </TransitionLink>
           )}
         </div>
-        <h3 className="mt-5 text-balance font-display text-4xl font-bold uppercase leading-[1.1] lg:text-6xl">
+        <h3 className="mt-5 text-balance font-display text-4xl font-bold uppercase leading-[1.1] lg:text-[clamp(2.25rem,4.9vw,3.75rem)]">
           {project.name}
         </h3>
         <p className="mt-3 text-base uppercase text-muted md:text-lg">({project.category})</p>
