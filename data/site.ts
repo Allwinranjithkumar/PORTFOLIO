@@ -4,7 +4,7 @@ export const site = {
   tagline: "Code. Build. Ship.",
   /** The two big lines below the front page. */
   statement: [
-    ["Electronics Engineer", "by education."],
+    ["Electrical Engineer", "by education."],
     ["Software Engineer", "by passion."],
   ],
   title: "Allwin R | Backend, Full-Stack and Embedded Engineer",
