@@ -43,6 +43,7 @@ export default function DotPortrait() {
           from: 0,
           to: 0,
           grain: 1,
+          dim: 0.38,
           trail: new Float32Array(TRAIL * 3),
         };
         let live = true;
@@ -83,6 +84,7 @@ export default function DotPortrait() {
         const place = (ease: number) => {
           const w = el.clientWidth;
           const h = box.clientHeight;
+          const small = w < 768;
           const y = window.scrollY;
           pos += (y - pos) * ease;
           // Scroll position at which each stop sits in the middle of the screen.
@@ -126,7 +128,9 @@ export default function DotPortrait() {
           const roam = [w * (0.5 + 0.34 * side), h * 0.5, Math.max(h * 0.55, w * 0.36)];
           const k = state.leave * state.leave * (3 - 2 * state.leave);
           state.frame = home.map((v, i) => v + (roam[i] - v) * k) as typeof state.frame;
-          state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 + 0.25 * k;
+          state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 + (small ? -0.6 : 0.25) * k;
+          // Phones have no free space beside the text, so loose dots fade more there.
+          state.dim = small ? 0.78 : 0.38;
 
           dotFlow.on = true;
           dotFlow.pos = pos;

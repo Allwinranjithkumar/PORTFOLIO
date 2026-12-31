@@ -71,7 +71,7 @@ export default function Hero() {
             ))}
           </span>
         </h1>
-        <p className="mt-2 text-lg text-text/85 md:text-xl">{site.tagline}</p>
+        <p className="mt-2 text-lg text-text/85 md:text-xl">{site.role}</p>
       </div>
     </section>
   );

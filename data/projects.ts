@@ -39,12 +39,16 @@ export interface Project {
   theme: ProjectTheme;
   github?: string;
   live?: string;
+  video?: string;
+  /** One short proof, shown under the name on the front page. */
+  proof?: string;
   caseStudy: CaseStudy;
 }
 
 const allProjects: Project[] = [
   {
     slug: "codeitanywhere",
+    proof: "Used by 200+ students",
     name: "CodeItAnywhere",
     category: "Backend / EdTech",
     description: "Anti-cheat coding contest platform for PSGiTech's EEE and ICE departments, used by 200+ students. I led the backend for a four-person team, building role-based auth, contest integrity checks and a sandboxed judge for five languages.",
@@ -83,6 +87,7 @@ const allProjects: Project[] = [
   },
   {
     slug: "matlab-to-embedded-c",
+    proof: "386 of 386 test cases match MATLAB",
     name: "m2c: MATLAB to Embedded C",
     category: "Compilers / Embedded",
     description: "A compiler that turns a subset of MATLAB into portable C with no heap allocation, then runs the C and checks every output against MATLAB.",
@@ -103,6 +108,7 @@ const allProjects: Project[] = [
   },
   {
     slug: "team-fusionfleet",
+    proof: "Semi-finalist: 1 of 2 Indian teams, out of 128",
     name: "Team Fusionfleet",
     category: "Autonomous Driving",
     description: "Self-driving software for a scale car in the Bosch Future Mobility Challenge 2025. We were one of two Indian teams in the international semi-finals, out of 128 teams.",
@@ -111,6 +117,7 @@ const allProjects: Project[] = [
     icon: "track",
     theme: { bg: "#EE9C8A", pill: "#CD8677" },
     github: "https://github.com/Allwinranjithkumar/fusionfleet-BFMC2025",
+    video: "https://www.youtube.com/watch?v=gmtWR5Jb5Xo",
     caseStudy: {
       problem: "The Bosch Future Mobility Challenge asks teams to make a scale car drive itself around a track, with lanes, traffic signs, ramps and tunnels.",
       architecture: "Camera frames go to separate threads for lanes, objects, ramps and tunnels. Each one sends speed and steering messages to the car. YOLO detects the signs, and a motion sensor picks up inclines.",
@@ -122,6 +129,7 @@ const allProjects: Project[] = [
   },
   {
     slug: "ai-integrated-lms",
+    proof: "Built during my internship",
     name: "AI-Integrated LMS",
     category: "EdTech",
     description: "Learning management system built during my internship, with separate student and teacher workspaces, secure auth and AI-assisted features.",
@@ -284,6 +292,7 @@ const allProjects: Project[] = [
   },
   {
     slug: "outpass",
+    proof: "Runs on Android and the web",
     name: "Outpass",
     category: "Mobile / Full-Stack",
     description: "Mobile-first companion app for my college's hostel leave portal. It makes applying for leave and tracking each approval quick on a phone or a laptop.",

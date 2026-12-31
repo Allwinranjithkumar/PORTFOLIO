@@ -11,7 +11,7 @@ in vec3 aRandom;
 uniform vec2 uRes;
 uniform vec3 uFrame;       // center x, center y, height of the portrait
 uniform vec2 uTurn;
-uniform float uTime, uIn, uOut, uMorph, uDot;
+uniform float uTime, uIn, uOut, uMorph, uDot, uDim;
 uniform vec3 uTrail[${TRAIL}]; // x, y, strength
 out float vTone;
 out float vFade;
@@ -59,7 +59,7 @@ void main() {
   loose = max(loose, burst * 0.6);
 
   vTone = dust ? 0.75 : clamp(dot4.w + loose * 0.12 * aRandom.y, 0.0, 1.0);
-  vFade = dust ? (0.25 + 0.6 * aRandom.y) * uIn * (1.0 - uOut) : mix(1.0, 0.75, loose) * (1.0 - uOut * 0.38);
+  vFade = dust ? (0.25 + 0.6 * aRandom.y) * uIn * (1.0 - uOut) : mix(1.0, 0.75, loose) * (1.0 - uOut * uDim);
   vFade *= smoothstep(0.0, 0.12, uIn);
   float size = dust ? 0.7 + 2.2 * aRandom.x * aRandom.x : (0.42 + 0.72 * dot4.w) * (1.12 - 0.5 * dot4.z * dot4.z);
   gl_PointSize = max(uDot * size * near, 1.0);
@@ -158,6 +158,8 @@ export interface DotState {
   /** Numbers of those two shots, as returned by `add`. */
   from: number;
   to: number;
+  /** 0 to 1: how much loose dots fade. */
+  dim: number;
   /** Dot size, 1 for the portrait. */
   grain: number;
   trail: Float32Array;
@@ -229,6 +231,7 @@ export function createDots(canvas: HTMLCanvasElement, count: number) {
       "uTime",
       "uIn",
       "uOut",
+      "uDim",
       "uMorph",
       "uDot",
       "uTrail",
@@ -248,6 +251,7 @@ export function createDots(canvas: HTMLCanvasElement, count: number) {
     gl.uniform1f(u.uTime, state.time);
     gl.uniform1f(u.uIn, state.enter);
     gl.uniform1f(u.uOut, state.leave);
+    gl.uniform1f(u.uDim, state.dim);
     gl.uniform1f(u.uMorph, state.morph);
     gl.uniform1f(u.uDot, spacing * ratio * 1.12 * state.grain);
     gl.uniform3fv(u.uTrail, state.trail);

@@ -20,12 +20,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return {};
   const { name: title, description, slug } = project;
   const url = `/projects/${slug}`;
+  // The project's own picture where there is one, else the site's.
+  const { screenshot } = getProjectMedia()[slug];
+  const images = [
+    screenshot
+      ? { url: `/projects/${slug}.png`, width: screenshot.width, height: screenshot.height, alt: title }
+      : { url: "/opengraph-image.png", width: 1200, height: 630, alt: title },
+  ];
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "article", title, description, url },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { type: "article", title, description, url, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -37,7 +44,7 @@ function Block({ title, missing, children }: { title: string; missing?: string; 
       data-reveal
       className="grid gap-4 py-12 md:grid-cols-[1fr_2fr] md:gap-10 md:py-16"
     >
-      <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>
+      <h2 className="font-display text-3xl font-bold uppercase md:text-4xl">{title}</h2>
       <div className="text-lg leading-relaxed text-muted md:text-xl md:leading-relaxed">
         {missing ? <p className="text-accent">Add caseStudy.{missing} in data/projects.ts</p> : children}
       </div>
@@ -109,7 +116,7 @@ export default async function CaseStudyPage({ params }: Props) {
           >
             {project.category}
           </p>
-          <h1 data-enter className="mt-6 max-w-5xl text-balance break-words text-4xl sm:text-5xl md:text-7xl">
+          <h1 data-enter className="mt-6 max-w-5xl text-balance break-words font-display text-6xl font-bold uppercase tracking-[-0.01em] md:text-8xl">
             {project.name}
           </h1>
           <p
@@ -125,11 +132,16 @@ export default async function CaseStudyPage({ params }: Props) {
               </li>
             ))}
           </ul>
-          {(project.github || project.live) && (
+          {(project.github || project.live || project.video) && (
             <div data-enter className="mt-8 flex flex-wrap gap-3">
               {project.live && (
                 <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-light">
                   Live site <ExternalLink aria-hidden className="size-4" />
+                </a>
+              )}
+              {project.video && (
+                <a href={project.video} target="_blank" rel="noopener noreferrer" className="btn-light">
+                  Watch the video <ExternalLink aria-hidden className="size-4" />
                 </a>
               )}
               {project.github && (
@@ -184,7 +196,7 @@ export default async function CaseStudyPage({ params }: Props) {
       </article>
 
       <aside aria-label="Next project" className="shell pb-24 md:pb-32">
-        <p data-reveal className="mb-8 text-3xl font-extrabold tracking-tight md:text-5xl">
+        <p data-reveal className="mb-8 font-display text-5xl font-bold uppercase tracking-[-0.01em] md:text-7xl">
           Next project<span className="text-accent">.</span>
         </p>
         <ProjectCard key={next.slug} project={next} size={media[next.slug].screenshot} />

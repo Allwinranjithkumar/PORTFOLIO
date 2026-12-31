@@ -50,12 +50,15 @@ const words = site.tagline.split(" ");
  * The section names on a wheel, once, after the hero. It turns with the scroll
  * and ends on Projects, the section that follows. A click on a name rolls it to
  * the front and opens it over the whole screen, with that section underneath.
+ * With the cursor on the names, the mouse wheel spins the list instead of the page.
  * Hidden from screen readers and with reduced motion: the menu has the same links.
  */
 export default function SectionWheel() {
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const open = useRef<(index: number) => void>(() => {});
+  /** True while the cursor holds the list. */
+  const hands = useRef(false);
   const { goToSection, stop, start } = useSmoothScroll();
 
   useGSAP(
@@ -64,10 +67,12 @@ export default function SectionWheel() {
         const q = gsap.utils.selector(root);
         const items = q("[data-row-item]") as HTMLElement[];
         const at = { value: -rows.length };
+        // Turns made by hand, on top of the turns made by the page.
+        const spin = { value: 0 };
 
         const render = () => {
           items.forEach((item, i) => {
-            const offset = gsap.utils.wrap(-4, 4, i - at.value);
+            const offset = gsap.utils.wrap(-4, 4, i - at.value - spin.value);
             const near = Math.max(0, 1 - Math.abs(offset));
             const angle = offset * STEP;
             // The row's place on a cylinder, seen from the front.
@@ -85,7 +90,14 @@ export default function SectionWheel() {
         gsap.to(at, {
           value: 0,
           ease: "none",
-          onUpdate: render,
+          onUpdate: () => {
+            // Once the page moves again, the list finds its way back to its own order.
+            if (spin.value && !hands.current) {
+              const home = Math.round(spin.value / rows.length) * rows.length;
+              gsap.to(spin, { value: home, duration: 0.5, overwrite: true, onUpdate: render });
+            }
+            render();
+          },
           scrollTrigger: {
             trigger: root.current,
             start: "top 75%",
@@ -105,6 +117,43 @@ export default function SectionWheel() {
           },
         });
 
+        // With the cursor on the names, the mouse wheel spins the list without end and the
+        // page waits. It takes a real move of the cursor, so nobody who is just scrolling
+        // past gets held, and moving off the names lets the page scroll again.
+        const area = q("[data-spin]")[0] as HTMLElement;
+        let turn = 0;
+        const hold = (on: boolean) => {
+          hands.current = on;
+          area.toggleAttribute("data-lenis-prevent", on);
+        };
+        const overName = (e: Event) => !!(e.target as Element).closest("[data-hit]");
+        const onMove = (e: PointerEvent) => {
+          if (e.pointerType !== "mouse") return;
+          if (!overName(e)) hold(false);
+          else if (!hands.current && Math.abs(e.movementX) + Math.abs(e.movementY) > 0) {
+            turn = spin.value;
+            hold(true);
+          }
+        };
+        const onLeave = () => hold(false);
+        const onWheel = (e: WheelEvent) => {
+          if (!hands.current || busy || e.ctrlKey) return;
+          e.preventDefault();
+          const px = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+          turn += gsap.utils.clamp(-1, 1, px / 110);
+          gsap.to(spin, { value: turn, duration: 0.45, ease: "power3.out", overwrite: true, onUpdate: render });
+          settle.restart(true);
+        };
+        // Stops with a name in front.
+        const settle = gsap.delayedCall(0.22, () => {
+          turn = Math.round(turn + at.value) - at.value;
+          gsap.to(spin, { value: turn, duration: 0.5, ease: "power2.out", overwrite: true, onUpdate: render });
+        });
+        settle.pause();
+        area.addEventListener("pointermove", onMove);
+        area.addEventListener("pointerleave", onLeave);
+        area.addEventListener("wheel", onWheel, { passive: false });
+
         let busy = false;
         open.current = contextSafe!((index: number) => {
           if (busy) return;
@@ -116,7 +165,7 @@ export default function SectionWheel() {
           name.textContent = title;
           gsap.set(cover, { backgroundColor: color, visibility: "visible" });
 
-          const offset = gsap.utils.wrap(-4, 4, index - at.value);
+          const offset = gsap.utils.wrap(-4, 4, index - at.value - spin.value);
           gsap
             .timeline({
               onComplete: () => {
@@ -176,6 +225,10 @@ export default function SectionWheel() {
         ScrollTrigger.addEventListener("refresh", render);
         return () => {
           ScrollTrigger.removeEventListener("refresh", render);
+          area.removeEventListener("pointermove", onMove);
+          area.removeEventListener("pointerleave", onLeave);
+          area.removeEventListener("wheel", onWheel);
+          hands.current = false;
           open.current = () => {};
         };
       });
@@ -184,7 +237,7 @@ export default function SectionWheel() {
   );
 
   return (
-    <div ref={root} aria-hidden data-gate className="relative h-[200svh] motion-reduce:hidden">
+    <div ref={root} aria-hidden data-gate className="relative h-[150svh] motion-reduce:hidden">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center gap-6 overflow-clip px-6 pb-20 md:grid md:grid-cols-[2fr_3fr] md:items-center md:gap-10 md:px-12">
         <p className="font-display text-[clamp(3rem,8vw,8.5rem)] font-bold leading-[1.08] tracking-[-0.01em]">
           {words.map((word, i) => (
@@ -199,7 +252,7 @@ export default function SectionWheel() {
           ))}
         </p>
 
-        <div className="relative h-[clamp(20rem,52svh,34rem)] [perspective:1100px]">
+        <div data-spin className="relative h-[clamp(20rem,52svh,34rem)] [perspective:1100px]">
           <div className="pointer-events-none absolute inset-0 grid items-center [transform-style:preserve-3d]">
             {wheel.map(({ id: section, title, line, Icon }, i) => (
               <a
@@ -222,6 +275,7 @@ export default function SectionWheel() {
                 />
                 <span
                   data-title
+                  data-hit
                   className="font-display text-[clamp(3.4rem,7.4vw,7.2rem)] font-bold uppercase leading-none tracking-[0.01em]"
                 >
                   {title}

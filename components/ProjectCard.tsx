@@ -32,7 +32,7 @@ export default function ProjectCard({ project, size }: Props) {
 
       <div className="flex flex-1 flex-col p-6 md:min-h-[400px] md:p-10">
         <p className="text-sm font-medium text-accent-soft">{project.category}</p>
-        <h2 className="mt-2 text-balance text-2xl font-extrabold leading-tight tracking-tight md:text-[28px]">
+        <h2 className="mt-2 text-balance font-display text-4xl font-bold uppercase leading-[1.1] md:text-5xl">
           {project.name}
         </h2>
         <p className="mt-3 text-lg leading-relaxed text-muted">

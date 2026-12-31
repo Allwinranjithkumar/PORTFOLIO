@@ -244,7 +244,7 @@ export default function CTA() {
             data-line
             className="text-xl font-medium tracking-normal text-muted md:text-2xl"
           >
-            Full-stack developer
+            {site.role}
           </h2>
           <a
             data-line

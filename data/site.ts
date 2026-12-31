@@ -1,6 +1,9 @@
 /** Personal details and links used across the site. */
 export const site = {
   name: "Allwin R",
+  /** On the first screen and beside the pass. */
+  role: "Full-stack developer",
+  /** Beside the rolling list of sections. */
   tagline: "Code. Build. Ship.",
   /** The two big lines below the front page. */
   statement: [

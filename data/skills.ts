@@ -45,11 +45,3 @@ export const skillGroups: SkillGroup[] = [
     skills: ["KiCad", "Embedded C", "Zynq-7000 / Vivado", "MATLAB / Simulink", "Ansys TwinBuilder"],
   },
 ];
-
-const [app, backend, languages, tools, hardware] = skillGroups.map(({ skills }) => skills);
-
-/** The two marquee rows. */
-export const marqueeRows: [string[], string[]] = [
-  [...app, ...languages],
-  [...backend, ...tools, ...hardware],
-];
