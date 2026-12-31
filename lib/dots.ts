@@ -59,7 +59,7 @@ void main() {
   loose = max(loose, burst * 0.6);
 
   vTone = dust ? 0.75 : clamp(dot4.w + loose * 0.12 * aRandom.y, 0.0, 1.0);
-  vFade = dust ? (0.25 + 0.6 * aRandom.y) * uIn * (1.0 - uOut) : mix(1.0, 0.75, loose) * (1.0 - uOut * 0.68);
+  vFade = dust ? (0.25 + 0.6 * aRandom.y) * uIn * (1.0 - uOut) : mix(1.0, 0.75, loose) * (1.0 - uOut * 0.38);
   vFade *= smoothstep(0.0, 0.12, uIn);
   float size = dust ? 0.7 + 2.2 * aRandom.x * aRandom.x : (0.42 + 0.72 * dot4.w) * (1.12 - 0.5 * dot4.z * dot4.z);
   gl_PointSize = max(uDot * size * near, 1.0);

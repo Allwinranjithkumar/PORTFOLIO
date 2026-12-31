@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { portrait } from "@/data/portrait";
 import { site } from "@/data/site";
-import { dotFlow } from "@/lib/dotFlow";
+import { dotFlow, swing } from "@/lib/dotFlow";
 import { shapePicture, type DotShape } from "@/lib/dotShapes";
 import { createDots, TRAIL } from "@/lib/dots";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
@@ -117,14 +117,16 @@ export default function DotPortrait() {
             state.morph = next < at.length ? swap : 0;
           }
 
-          // Loose dots drift from side to side as the page moves.
+          // Loose dots sweep from the right side to the left and back as the page moves.
+          const trips = next && next < at.length ? Math.max(1, Math.round((at[next] - before) / h / 3.2)) : 1;
+          const side = next ? swing(t, trips) : -Math.sin(t * Math.PI * 1.5);
           const home = toHero || !shape
             ? [heroFrame[0], heroFrame[1] - y, heroFrame[2]]
             : [rects[near].left + rects[near].width / 2, rects[near].top + rects[near].height / 2, (rects[near].width / 0.8) * (wide ? 0.94 : 1)];
-          const roam = [w * (0.5 + 0.3 * Math.sin((pos / h) * 1.3)), h * 0.5, Math.max(h, w * 0.7)];
+          const roam = [w * (0.5 + 0.34 * side), h * 0.5, Math.max(h * 0.55, w * 0.36)];
           const k = state.leave * state.leave * (3 - 2 * state.leave);
           state.frame = home.map((v, i) => v + (roam[i] - v) * k) as typeof state.frame;
-          state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 - 0.25 * k;
+          state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 + 0.25 * k;
 
           dotFlow.on = true;
           dotFlow.pos = pos;
@@ -132,7 +134,8 @@ export default function DotPortrait() {
           dotFlow.morph = next < at.length ? swap : 0;
           dotFlow.hold = toHero || !shape || wide ? 0 : 1 - k;
           dotFlow.home = home;
-          dotFlow.sway = 0.3 * Math.sin((pos / h) * 1.3) * k;
+          dotFlow.way = t;
+          dotFlow.trips = trips;
         };
 
         const tick = (time: number, delta: number) => {

@@ -14,6 +14,18 @@ export const dotFlow = {
   hold: 0,
   /** Center and height of that shape on the screen, in px. */
   home: [0, 0, 0],
-  /** Sideways drift of the loose dots, as a share of the screen width. */
-  sway: 0,
+  /** 0 to 1 on the way to the next shape, and how often the dots cross over and back on the way. */
+  way: 0,
+  trips: 1,
 };
+
+/**
+ * Side of the screen, from 1 (right) to -1 (left), on the way from one shape to
+ * the next. Every trip starts and ends on the right, where the shapes form, and
+ * waits a moment at each side. `late` makes a follower trail behind.
+ */
+export function swing(t: number, trips: number, late = 0) {
+  const held = late * Math.min(1, t * 6, (1 - t) * 6);
+  const wave = Math.cos((t * trips - held) * Math.PI * 2) * 1.35;
+  return Math.sin((Math.max(-1, Math.min(1, wave)) * Math.PI) / 2);
+}

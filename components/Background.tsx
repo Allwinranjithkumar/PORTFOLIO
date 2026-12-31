@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { dotFlow } from "@/lib/dotFlow";
+import { dotFlow, swing } from "@/lib/dotFlow";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { shapeGradients } from "@/lib/theme";
 
@@ -152,7 +152,7 @@ const wrap = (v: number, min: number, max: number) => {
 /**
  * Soft shapes that float behind the page. They bounce in, turn slowly, squash
  * with scroll speed and lean away from the cursor. On the front page they travel
- * with the dots: they gather when the dots do, and change outline at the same time. Decorative: without WebGL
+ * with the dots: they cross from side to side, gather when the dots do, and change outline at the same time. Decorative: without WebGL
  * the page simply has no shapes, and with reduced motion they hold still.
  */
 export default function Background() {
@@ -254,8 +254,10 @@ export default function Background() {
         const edge = shape.edge + (small ? (shape.edge > 0.5 ? 0.07 : -0.07) : 0);
         const aside =
           (shape.edge < 0.5 ? wait * 0.13 : 0) * (1 - hero) + (shape.edge < 0.5 ? 1 : -1) * bow * 0.14;
-        const drift = dotFlow.on ? dotFlow.sway * (small ? 0.08 : 0.2) * shape.depth * (1 - bow) : 0;
-        let x = (edge + (heroX - edge) * hero - aside + drift) * vw;
+        // The shapes on the right cross the screen with the dots, the ones on the left swap places with them.
+        const side = dotFlow.on && stage ? swing(dotFlow.way, dotFlow.trips, i * 0.022) : 1;
+        const across = 0.5 + (edge - 0.5) * side;
+        let x = (across + (heroX - across) * hero - aside) * vw;
         let y = wrap(heroY - (scroll / vh) * shape.depth, -0.35, 1.35) * vh;
         // While the dots hold a shape, the ones on the right gather around it. When the dots
         // break up they fly back out to the edge, where they stay clear of the text.
@@ -293,12 +295,14 @@ export default function Background() {
             (x + s.x) * scale,
             (y + s.y + floatY) * scale,
             size * s.grow * (1 - 0.5 * s.near) * scale,
-            time * shape.spin + stretch * 2.2 + Math.sign(shape.spin) * (stage + morph) * 1.9 + (s.x / vh) * 2 + (1 - s.grow) * 3,
+            time * shape.spin + stretch * 2.2 + Math.sign(shape.spin) * (stage + morph) * 1.9 + ((s.x + x) / vh) * 2 + (1 - s.grow) * 3,
           ],
           i * 4,
         );
         const rest = small ? 0.5 : 0.85;
-        lookData.set([stretch + (s.vy / vh) * 4, rest * (1 - hero)], i * 2);
+        // Fainter in the middle, so the text they pass behind stays easy to read.
+        const clear = 0.35 + 0.65 * Math.pow(Math.max(Math.abs(side), s.near), 3);
+        lookData.set([stretch + (s.vy / vh) * 4, rest * clear * (1 - hero)], i * 2);
       });
 
       const outline = (offset: number) =>

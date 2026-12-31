@@ -2,6 +2,11 @@
 export const site = {
   name: "Allwin R",
   tagline: "Code. Build. Ship.",
+  /** The two big lines before the journey. */
+  statement: [
+    ["Electronics Engineer", "by education."],
+    ["Software Engineer", "by execution."],
+  ],
   title: "Allwin R | Backend, Full-Stack and Embedded Engineer",
   description:
     "Final-year EEE student at PSG Institute of Technology and Applied Research, building scalable backends, real-time platforms and embedded firmware — bridging hardware and software.",

@@ -6,7 +6,6 @@
  */
 export const portrait = {
   shots: [
-    "/portrait/glasses.webp",
     "/portrait/rooftop.webp",
     "/portrait/sunglasses.webp",
   ],
