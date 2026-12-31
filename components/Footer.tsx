@@ -3,12 +3,13 @@
 import { useRef } from "react";
 import { site, wordmark } from "@/data/site";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
+import { mailLink } from "@/lib/mail";
 import DotStop from "./DotStop";
 
 const links = [
   { label: "GitHub", href: site.github },
   { label: "LinkedIn", href: site.linkedin },
-  { label: "Email", href: `mailto:${site.email}` },
+  { label: "Email", href: mailLink.href, onClick: mailLink.onClick },
 ].filter(({ href }) => href);
 
 export default function Footer() {
@@ -85,10 +86,11 @@ export default function Footer() {
       >
         <p>© 2026 {site.name}</p>
         <ul className="flex flex-wrap gap-x-6">
-          {links.map(({ label, href }) => (
+          {links.map(({ label, href, onClick }) => (
             <li key={label}>
               <a
                 href={href}
+                onClick={onClick}
                 {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
                 className="link inline-block py-2"
               >

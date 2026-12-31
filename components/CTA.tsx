@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { portrait } from "@/data/portrait";
 import { site } from "@/data/site";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { mailLink } from "@/lib/mail";
 
 /** Positions of the dust in the spotlight, in percent of the section. */
 const dust = [
@@ -248,7 +249,7 @@ export default function CTA() {
           </h2>
           <a
             data-line
-            href={`mailto:${site.email}`}
+            {...mailLink}
             className="group mt-4 flex items-center justify-center gap-4 text-[clamp(1.25rem,5.4vw,2rem)] font-semibold tracking-tight md:justify-start md:text-[clamp(1.05rem,2.5vw,2.4rem)]"
           >
             <span className="min-w-0 [overflow-wrap:anywhere]">
