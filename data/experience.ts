@@ -3,7 +3,7 @@ export interface ExperienceItem {
   org: string;
   /** Leave it out to show no date. */
   period?: string;
-  kind: "work" | "education";
+  kind: "work" | "award" | "education";
   points: [string, string];
 }
 
@@ -35,6 +35,16 @@ export const experience: ExperienceItem[] = [
     org: "CodeItAnywhere (4-person team)",
     kind: "work",
     points: ["Auth and role-based access.", "A sandboxed judge that runs multiple languages."],
+  },
+  {
+    role: "Semi-finalist",
+    org: "Bosch Future Mobility Challenge, Team Fusionfleet",
+    period: "2025",
+    kind: "award",
+    points: [
+      "One of two Indian teams in the international semi-finals, out of 128 teams.",
+      "Lane detection and trajectory tracking for a self-driving scale car.",
+    ],
   },
   {
     role: "B.E. EEE",

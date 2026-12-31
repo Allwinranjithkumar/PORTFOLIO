@@ -1,11 +1,13 @@
 "use client";
 
-import { Briefcase, GraduationCap } from "lucide-react";
+import { Briefcase, GraduationCap, Trophy } from "lucide-react";
 import { useRef } from "react";
 import { experience } from "@/data/experience";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import DotStop from "./DotStop";
 import SectionHeading from "./SectionHeading";
+
+const icons = { work: Briefcase, award: Trophy, education: GraduationCap };
 
 /** How far down the screen the travelling light sits. */
 const TIP = 0.6;
@@ -228,7 +230,7 @@ export default function Timeline() {
 
           <ol className="relative space-y-8 lg:space-y-16">
             {experience.map((item, i) => {
-              const Icon = item.kind === "education" ? GraduationCap : Briefcase;
+              const Icon = icons[item.kind];
               const left = i % 2 === 0;
               return (
                 <li
