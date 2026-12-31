@@ -32,7 +32,7 @@ export default function Statement() {
       >
         {site.statement.map(([title, rest], i) => (
           <span key={title} data-half className={`block ${i ? "text-right text-accent-soft" : "text-text"}`}>
-            {title} <span className="block text-[0.5em] font-medium text-muted">{rest}</span>
+            {title} <span className="block text-[0.5em] font-medium text-text">{rest}</span>
           </span>
         ))}
       </p>
