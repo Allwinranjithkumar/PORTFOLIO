@@ -1,70 +1,75 @@
-# Getting Started with Create React App
+# Allwin R: portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Next.js (App Router), TypeScript, Tailwind CSS, GSAP, Lenis and Framer Motion.
 
-## Available Scripts
+## Run it
 
-In the project directory, you can run:
+Needs Node.js 20.9 or newer.
 
-### `npm start`
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Before you publish:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run lint
+npm run build
+npm start          # serves the production build
+```
 
-### `npm test`
+## Publish it on Vercel
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Push this folder to a GitHub repository and import it at vercel.com/new. No settings are needed.
+For a custom domain, set `NEXT_PUBLIC_SITE_URL` to its full address, such as `https://example.com`,
+so that the sitemap and share previews use it.
 
-### `npm run build`
+## What to edit
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| What | Where |
+| --- | --- |
+| Project screenshots | `public/projects/<slug>.png` |
+| Architecture diagrams (optional) | `public/projects/<slug>-architecture.png` |
+| GitHub and LinkedIn profiles | `github` and `linkedin` in `data/site.ts` |
+| A project's GitHub or live link | `github` and `live` on that project in `data/projects.ts` |
+| Timeline dates | `period` in `data/experience.ts` |
+| Site colors and the background shapes' colors | `lib/theme.ts` |
+| Which projects are on the site | `mainProjects` in `data/projects.ts` |
+| Project colors | `theme` on each project in `data/projects.ts` |
+| Shapes the dots form at each section | `lib/dotShapes.ts`, placed with `DotStop` |
+| Funny project cartoons | `components/ProjectLoop.tsx`, one scene per project |
+| Technology logos | SVG files in `public/logos`, matched to names in `data/logos.ts` |
+| Case study text | `caseStudy` in `data/projects.ts` |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The site shows five main projects and links to GitHub for the rest. The others keep their text in
+`data/projects.ts`, so adding a slug to `mainProjects` brings one back.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Slugs: `codeitanywhere`, `pharmasynk`, `matlab-to-embedded-c`, `team-fusionfleet`, `ai-integrated-lms`,
+`mfc-ordering-app`, `asterix-vehicle-electronics`, `abaja-lane-keep-assist`,
+`adaptive-matrix-headlight`, `docsync`, `zynq-7000-power-quality-analyzer`,
+`multilevel-inverter-research`, `outpass`.
 
-### `npm run eject`
+CodeItAnywhere, PharmaSynk and m2c already have screenshots, taken from the code in their
+repositories with sample data. The logos are trademarks of their owners.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Images must be PNG. 1600 × 1000 fits the frames well. Files are picked up by name when the site is
+built, so there is no code to change. Until a file exists, the site shows a drawn placeholder.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+"My Role" is empty for Adaptive Matrix Headlight, DocSync, Zynq-7000 Power Quality Analyzer and
+Multilevel Inverter Research. Empty sections are hidden on the live site, and `npm run dev` shows a
+reminder in their place.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Where things are
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `app/`: pages, layout, global styles, share image, sitemap and robots
+- `components/`: one file per section or effect
+- `data/`: all content
+- `components/Background.tsx`: the floating shapes, their positions and sizes
+- `components/SectionWheel.tsx`: the rolling list of sections after the front page; a click opens one
+- `components/CTA.tsx`: the hanging pass and the email link
+- `data/portrait.ts`: the photos the dot portrait changes through
+- `components/PageTransition.tsx`: the shape reveal between pages
+- `lib/gsap.ts`: GSAP setup and the desktop, mobile and reduced-motion rules
+- `lib/theme.ts`: all colors
+- `tailwind.config.ts`: font and sizes

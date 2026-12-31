@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-bg;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  /* Subtle film grain over the charcoal, under the content. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  h1,
+  h2 {
+    @apply font-extrabold leading-[1.05] tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-accent;
+  }
+
+  /* Sections receive focus after an anchor jump. They need no visible ring. */
+  section:focus-visible {
+    outline: none;
+  }
+
+  .on-card :focus-visible {
+    @apply outline-ink;
+  }
+
+  ::selection {
+    background: theme("colors.accent.DEFAULT / 40%");
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-content px-4 md:px-6;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap px-6 py-3 text-base font-semibold transition-colors duration-300;
+  }
+
+  .btn-light {
+    @apply btn rounded-full bg-text text-bg hover:bg-accent-soft;
+  }
+
+  .btn-outline {
+    @apply btn rounded-full border border-line text-text hover:border-accent hover:text-accent-soft;
+  }
+
+  .chip {
+    @apply inline-block rounded-full border border-line bg-surface-2 px-4 py-2 text-sm font-medium text-text transition-colors duration-300 hover:border-accent hover:text-accent-soft;
+  }
+
+  .link {
+    @apply text-muted transition-colors duration-300 hover:text-accent-soft;
+  }
+}
+
+/* Desktop: keep intro elements out of sight until GSAP has set their start
+   state. The "ready" class lands on hydration, or after 4s if scripts fail. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html.js:not(.ready) [data-intro] {
+    visibility: hidden;
+  }
+}
+
+/* Mobile: the intro is a plain fade, so CSS runs it. The text paints right away
+   instead of waiting for scripts on a slow connection. */
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    animation: intro-fade 0.8s ease-out both;
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0.2;
+  }
+}
+
+/* The custom cursor replaces the system one only while it is running. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+/* While the dots run they spell the name in the footer, so its outlined letters step aside. */
+html.has-dots footer {
+  background: transparent;
+}
+
+html.has-dots [data-wordmark] svg {
+  opacity: 0;
+}
+
+/* A project screenshot moves slowly in its frame, like a short looping video. */
+@keyframes pan {
+  from {
+    transform: scale(1.18) translate(7%, 7%);
+  }
+  50% {
+    transform: scale(1.18) translate(-7%, 3%);
+  }
+  to {
+    transform: scale(1.18) translate(-2%, -7%);
+  }
+}
+
+/* The ring that bursts from a stop in the Journey section. */
+@keyframes stop-ring {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
