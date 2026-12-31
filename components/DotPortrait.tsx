@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { portrait } from "@/data/portrait";
 import { site } from "@/data/site";
+import { dotFlow } from "@/lib/dotFlow";
 import { shapePicture, type DotShape } from "@/lib/dotShapes";
 import { createDots, TRAIL } from "@/lib/dots";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
@@ -124,6 +125,14 @@ export default function DotPortrait() {
           const k = state.leave * state.leave * (3 - 2 * state.leave);
           state.frame = home.map((v, i) => v + (roam[i] - v) * k) as typeof state.frame;
           state.grain = toHero || !shape ? 1 + 0.45 * k : wide ? 0.95 + 0.5 * k : 1.7 - 0.25 * k;
+
+          dotFlow.on = true;
+          dotFlow.pos = pos;
+          dotFlow.stage = next;
+          dotFlow.morph = next < at.length ? swap : 0;
+          dotFlow.hold = toHero || !shape || wide ? 0 : 1 - k;
+          dotFlow.home = home;
+          dotFlow.sway = 0.3 * Math.sin((pos / h) * 1.3) * k;
         };
 
         const tick = (time: number, delta: number) => {
@@ -167,6 +176,7 @@ export default function DotPortrait() {
 
         const showStill = () => {
           dots = null;
+          dotFlow.on = false;
           document.documentElement.classList.remove("has-dots");
           gsap.set(still, { opacity: 1 });
           gsap.set(el, { opacity: 0 });

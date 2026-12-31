@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { dotFlow } from "@/lib/dotFlow";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { shapeGradients } from "@/lib/theme";
 
@@ -33,6 +34,9 @@ const SHAPES: Shape[] = [
 
 const COUNT = SHAPES.length;
 
+/** Outlines a shape goes through, one step each time the dots change theirs. */
+const OUTLINES = [3, 0, 1, 4, 2];
+
 const vertex = `#version 300 es
 in vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
@@ -46,6 +50,8 @@ uniform float uSpeed;
 uniform vec4 uShape[${COUNT}]; // x, y, radius, rotation
 uniform vec2 uLook[${COUNT}];  // stretch, opacity
 uniform int uKind[${COUNT}];
+uniform int uNext[${COUNT}];   // the outline it is turning into
+uniform float uMorph;
 uniform vec3 uColor[${COUNT * 3}];
 
 float hash(vec2 p) {
@@ -70,10 +76,12 @@ float radius(int kind, float a) {
 }
 
 // 0 at the center, 1 on the outline. The edge ripples more while scrolling.
-float field(int kind, vec2 p) {
+float field(int i, vec2 p) {
   float a = atan(p.y, p.x);
   float ripple = (0.012 + 0.05 * uSpeed) * sin(3.0 * a + uTime * 1.7);
-  return length(p) / (radius(kind, a) + ripple);
+  float r = radius(uKind[i], a);
+  if (uMorph > 0.0) r = mix(r, radius(uNext[i], a), uMorph);
+  return length(p) / (r + ripple);
 }
 
 void main() {
@@ -91,14 +99,14 @@ void main() {
     float c = cos(s.w), n = sin(s.w);
     vec2 q = mat2(c, -n, n, c) * p;
 
-    float d = field(uKind[i], q);
+    float d = field(i, q);
     float px = 1.5 / s.z;
     float mask = 1.0 - smoothstep(1.0 - px, 1.0 + px, d);
     if (mask <= 0.0) continue;
 
     // Puffy surface: height falls off towards the outline.
     vec2 e = vec2(0.03, 0.0);
-    vec2 slope = vec2(field(uKind[i], q + e.xy) - d, field(uKind[i], q + e.yx) - d) / e.x;
+    vec2 slope = vec2(field(i, q + e.xy) - d, field(i, q + e.yx) - d) / e.x;
     slope = transpose(mat2(c, -n, n, c)) * slope;
     vec3 normal = normalize(vec3(slope * pow(min(d, 1.0), 2.5) * 1.5, 1.0));
 
@@ -143,7 +151,8 @@ const wrap = (v: number, min: number, max: number) => {
 
 /**
  * Soft shapes that float behind the page. They bounce in, turn slowly, squash
- * with scroll speed and lean away from the cursor. Decorative: without WebGL
+ * with scroll speed and lean away from the cursor. On the front page they travel
+ * with the dots: they gather when the dots do, and change outline at the same time. Decorative: without WebGL
  * the page simply has no shapes, and with reduced motion they hold still.
  */
 export default function Background() {
@@ -175,7 +184,9 @@ export default function Background() {
     const uSpeed = uniform("uSpeed");
     const uShape = uniform("uShape");
     const uLook = uniform("uLook");
-    gl.uniform1iv(uniform("uKind"), SHAPES.map((s) => s.kind));
+    const uKind = uniform("uKind");
+    const uNext = uniform("uNext");
+    const uMorph = uniform("uMorph");
     gl.uniform3fv(
       uniform("uColor"),
       SHAPES.flatMap((s) =>
@@ -201,7 +212,7 @@ export default function Background() {
       gl.uniform2f(uRes, el.width, el.height);
     };
 
-    const state = SHAPES.map(() => ({ grow: 0, x: 0, y: 0, vx: 0, vy: 0 }));
+    const state = SHAPES.map(() => ({ grow: 0, x: 0, y: 0, vx: 0, vy: 0, nearX: 0, nearY: 0, near: 0 }));
     const pointer = { x: -1e4, y: -1e4, active: false };
     const shapeData = new Float32Array(COUNT * 4);
     const lookData = new Float32Array(COUNT * 2);
@@ -213,7 +224,9 @@ export default function Background() {
 
     const draw = (time: number, delta: number) => {
       const step = Math.min(delta / 16.67, 3);
-      const scroll = window.scrollY;
+      // With the dots on the page, the shapes ride on their trailing position.
+      const scroll = dotFlow.on ? dotFlow.pos : window.scrollY;
+      const { hold, home, stage, morph } = dotFlow;
       const jump = Math.abs(scroll - lastScroll) > vh;
       const velocity = jump ? 0 : (scroll - lastScroll) / vh / step;
       lastScroll = scroll;
@@ -241,8 +254,22 @@ export default function Background() {
         const edge = shape.edge + (small ? (shape.edge > 0.5 ? 0.07 : -0.07) : 0);
         const aside =
           (shape.edge < 0.5 ? wait * 0.13 : 0) * (1 - hero) + (shape.edge < 0.5 ? 1 : -1) * bow * 0.14;
-        const x = (edge + (heroX - edge) * hero - aside) * vw;
-        const y = wrap(heroY - (scroll / vh) * shape.depth, -0.35, 1.35) * vh;
+        const drift = dotFlow.on ? dotFlow.sway * (small ? 0.08 : 0.2) * shape.depth * (1 - bow) : 0;
+        let x = (edge + (heroX - edge) * hero - aside + drift) * vw;
+        let y = wrap(heroY - (scroll / vh) * shape.depth, -0.35, 1.35) * vh;
+        // While the dots hold a shape, the ones on the right gather around it. When the dots
+        // break up they fly back out to the edge, where they stay clear of the text.
+        const joins = dotFlow.on && shape.edge > 0.5 ? hold * (1 - hero) : 0;
+        // Lower beside the first shape, which has a link above it.
+        const [start, arc] = stage < 2 ? [-0.55, 1.8] : [-1.75, 2.3];
+        const angle = start + (i / 3) * arc + Math.sin(time * 0.35 + i) * 0.14 + (1 - hold) * 1.6;
+        const reach = home[2] * 0.5 + size * 0.45;
+        const follow = 1 - Math.pow(0.84, step);
+        s.nearX += ((home[0] + Math.cos(angle) * reach - x) * joins - s.nearX) * follow;
+        s.nearY += ((home[1] + Math.sin(angle) * reach - y) * joins - s.nearY) * follow;
+        s.near += (joins - s.near) * follow;
+        x += s.nearX;
+        y += s.nearY;
         const floatY = Math.sin(time * 0.7 + i * 1.9) * 0.014 * vh;
 
         // Lean away from the cursor and spring back.
@@ -265,8 +292,8 @@ export default function Background() {
           [
             (x + s.x) * scale,
             (y + s.y + floatY) * scale,
-            size * s.grow * scale,
-            time * shape.spin + stretch * 2.2 + (s.x / vh) * 2 + (1 - s.grow) * 3,
+            size * s.grow * (1 - 0.5 * s.near) * scale,
+            time * shape.spin + stretch * 2.2 + Math.sign(shape.spin) * (stage + morph) * 1.9 + (s.x / vh) * 2 + (1 - s.grow) * 3,
           ],
           i * 4,
         );
@@ -274,6 +301,11 @@ export default function Background() {
         lookData.set([stretch + (s.vy / vh) * 4, rest * (1 - hero)], i * 2);
       });
 
+      const outline = (offset: number) =>
+        SHAPES.map(({ kind }) => OUTLINES[(OUTLINES.indexOf(kind) + stage + offset) % OUTLINES.length]);
+      gl.uniform1iv(uKind, outline(0));
+      gl.uniform1iv(uNext, outline(1));
+      gl.uniform1f(uMorph, morph * morph * (3 - 2 * morph));
       gl.uniform1f(uTime, time);
       gl.uniform1f(uSpeed, Math.min(Math.abs(stretch) * 3, 1));
       gl.uniform4fv(uShape, shapeData);
