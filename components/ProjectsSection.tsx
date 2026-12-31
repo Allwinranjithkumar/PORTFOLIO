@@ -87,9 +87,6 @@ function ProjectRow({ project, size, flip }: { project: Project; size: ImageSize
           {project.name}
         </h3>
         <p className="mt-3 text-base uppercase text-muted md:text-lg">({project.category})</p>
-        {project.proof && (
-          <p className="mt-3 text-lg font-medium text-accent-soft md:text-xl">{project.proof}</p>
-        )}
       </div>
     </li>
   );
