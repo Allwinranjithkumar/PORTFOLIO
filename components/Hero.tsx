@@ -5,24 +5,7 @@ import { site } from "@/data/site";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import DotPortrait from "./DotPortrait";
 
-const ticker = [site.name, "Backend", "Full-Stack", "Embedded", ...site.tagline.split(" ")].map(
-  (word) => word.replace(".", ""),
-);
-
-function Star({ className }: { className: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className={className}>
-      <path
-        d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"
-        stroke="currentColor"
-        strokeWidth="4.5"
-        fill="none"
-      />
-    </svg>
-  );
-}
-
-/** A dot portrait across the whole screen, the name at the lower left, and a moving strip of words. */
+/** A dot portrait across the whole screen, and the name at the lower left. */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -37,11 +20,11 @@ export default function Hero() {
           stagger: 0.05,
           delay: 0.5,
         });
-        const loop = gsap.to(q("[data-ticker]"), {
-          xPercent: -50,
-          duration: 32,
+        // The shade under the name leaves with the scroll, so no edge shows against the next section.
+        gsap.to(q("[data-shade]"), {
+          opacity: 0,
           ease: "none",
-          repeat: -1,
+          scrollTrigger: { trigger: root.current, start: "top top", end: "20% top", scrub: true },
         });
         gsap.to(q("[data-name]"), {
           yPercent: -40,
@@ -51,7 +34,6 @@ export default function Hero() {
             start: "top top",
             end: "bottom top",
             scrub: true,
-            onToggle: ({ isActive }) => loop.paused(!isActive),
           },
         });
       });
@@ -69,6 +51,7 @@ export default function Hero() {
     >
       <DotPortrait />
       <div
+        data-shade
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-bg via-bg/50 to-transparent md:h-1/2 md:via-bg/30"
       />
@@ -89,26 +72,6 @@ export default function Hero() {
           </span>
         </h1>
         <p className="mt-2 text-lg text-text/85 md:text-xl">{site.tagline}</p>
-      </div>
-
-      <div
-        aria-hidden
-        className="relative h-14 shrink-0 overflow-hidden bg-surface"
-      >
-        <div data-ticker className="flex h-full w-max items-center">
-          {/* Two identical halves, so moving by 50% loops without a seam. */}
-          {[0, 1, 2, 3].flatMap((copy) =>
-            ticker.map((word) => (
-              <span
-                key={`${copy}-${word}`}
-                className="flex items-center whitespace-nowrap font-display text-xl font-bold uppercase tracking-[0.02em]"
-              >
-                {word}
-                <Star className="mx-8 size-3 text-accent" />
-              </span>
-            )),
-          )}
-        </div>
       </div>
     </section>
   );

@@ -240,7 +240,8 @@ export default function Background() {
       hero += (inHero - hero) * Math.min(0.08 * step, 1);
       const small = vw < 1024;
       // The big words beside the rolling list reach the left edge, so the shapes there wait until those have gone.
-      const wait = isHome.current ? gsap.utils.clamp(0, 1, (2.4 - scroll / vh) / 0.6) : 0;
+      const wheel = isHome.current && document.querySelector("[data-gate]");
+      const wait = wheel ? gsap.utils.clamp(0, 1, (wheel.getBoundingClientRect().bottom / vh - 0.6) / 0.6) : 0;
       // They also step out at the very end, so the name and the links there stay clear.
       const left = (ScrollTrigger.maxScroll(window) - scroll) / vh;
       const bow = isHome.current ? gsap.utils.clamp(0, 1, (0.5 - left) / 0.4) : 0;

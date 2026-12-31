@@ -10,8 +10,6 @@ import { useSmoothScroll } from "./SmoothScroll";
 import TransitionLink from "./TransitionLink";
 
 const HIDE_VELOCITY = 900;
-const STRIP_HEIGHT = 56;
-
 export default function Navbar() {
   const dock = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -62,19 +60,6 @@ export default function Navbar() {
     },
     { scope: dock },
   );
-
-  // The hero ends in a strip of moving words. Float above it until it scrolls away.
-  useEffect(() => {
-    const el = dock.current;
-    if (!el) return;
-    const lift = () => {
-      const px = isHome ? Math.max(0, STRIP_HEIGHT - window.scrollY) : 0;
-      el.style.marginBottom = `${px}px`;
-    };
-    lift();
-    window.addEventListener("scroll", lift, { passive: true });
-    return () => window.removeEventListener("scroll", lift);
-  }, [isHome]);
 
   // Track the section around the middle of the screen.
   useEffect(() => {
