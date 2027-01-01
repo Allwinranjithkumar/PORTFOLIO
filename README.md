@@ -46,8 +46,8 @@ The site shows five main projects and links to GitHub for the rest. The others k
 `data/projects.ts`, so adding a slug to `mainProjects` brings one back.
 
 Slugs: `codeitanywhere`, `pharmasynk`, `matlab-to-embedded-c`, `team-fusionfleet`, `ai-integrated-lms`,
-`mfc-ordering-app`, `asterix-vehicle-electronics`, `abaja-lane-keep-assist`,
-`adaptive-matrix-headlight`, `docsync`, `zynq-7000-power-quality-analyzer`,
+`mfc-ordering-app`, `asterix-vehicle-electronics`,
+`adaptive-matrix-headlight`, `zynq-7000-power-quality-analyzer`,
 `multilevel-inverter-research`, `outpass`.
 
 CodeItAnywhere, PharmaSynk and m2c already have screenshots, taken from the code in their
@@ -56,7 +56,7 @@ repositories with sample data. The logos are trademarks of their owners.
 Images must be PNG. 1600 × 1000 fits the frames well. Files are picked up by name when the site is
 built, so there is no code to change. Until a file exists, the site shows a drawn placeholder.
 
-"My Role" is empty for Adaptive Matrix Headlight, DocSync, Zynq-7000 Power Quality Analyzer and
+"My Role" is empty for Adaptive Matrix Headlight, Zynq-7000 Power Quality Analyzer and
 Multilevel Inverter Research. Empty sections are hidden on the live site, and `npm run dev` shows a
 reminder in their place.
 
